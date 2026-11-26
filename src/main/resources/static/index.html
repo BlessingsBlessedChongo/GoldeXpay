@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoldeXpay control screen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315241d'/%3E%3Cpath d='M9 9l14 14M23 9L9 23' stroke='%23e2a72e' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #f5f6f1; --card: #ffffff; --ink: #15241d; --soft: #5b6a62; --line: #dfe3da;
+    --gold: #e2a72e; --gold-deep: #8a6210; --gold-wash: #fbf1d8;
+    --good: #1c7448; --good-wash: #e3f2e9; --bad: #b23a25; --bad-wash: #f9e4df; --wait: #36567a; --wait-wash: #e4ecf5;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
+  header { background: var(--ink); color: #fff; padding: 18px 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; }
+  .mark { font: 700 24px/1 var(--serif); letter-spacing: .2px; }
+  .mark b { color: var(--gold); font-weight: 700; }
+  header p { margin: 0; color: #c6d0ca; max-width: 60ch; }
+  header nav { margin-left: auto; display: flex; gap: 16px; }
+  header a { color: #fff; }
+  main { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr) minmax(280px, 360px); gap: 20px; padding: 20px 24px 40px; align-items: start; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; padding: 16px; } header { padding: 16px; } header nav { margin-left: 0; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  section + section { margin-top: 20px; }
+  h2 { font: 700 18px/1.2 var(--serif); margin: 0 0 4px; }
+  .hint { color: var(--soft); margin: 0 0 14px; font-size: 14px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+  input[type=text], input[type=number] { width: 100%; padding: 9px 10px; border: 1px solid #b9c2bb; border-radius: 6px; font: inherit; background: #fff; color: var(--ink); }
+  button { font: 600 14px var(--sans); border-radius: 6px; border: 1px solid #b9c2bb; background: #fff; color: var(--ink); padding: 8px 12px; cursor: pointer; }
+  button:hover { border-color: var(--ink); }
+  button.primary { background: var(--gold); border-color: var(--gold-deep); width: 100%; margin-top: 16px; padding: 11px; font-size: 15px; }
+  button.primary:hover { background: #d59a1f; }
+  button:focus-visible, input:focus-visible, .mode:focus-within { outline: 3px solid var(--wait); outline-offset: 2px; }
+  .mode { display: flex; gap: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; cursor: pointer; }
+  .mode.on { border-color: var(--gold-deep); background: var(--gold-wash); }
+  .mode input { margin-top: 4px; accent-color: var(--gold-deep); }
+  .mode strong { display: block; }
+  .mode span { color: var(--soft); font-size: 13.5px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .payment { border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-top: 12px; }
+  .payment .top { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+  .amount { font: 700 20px var(--mono); }
+  .who { color: var(--soft); }
+  .pill { font: 700 12.5px var(--sans); padding: 3px 9px; border-radius: 99px; margin-left: auto; }
+  .SUCCEEDED { background: var(--good-wash); color: var(--good); }
+  .FAILED { background: var(--bad-wash); color: var(--bad); }
+  .PENDING, .CREATED { background: var(--wait-wash); color: var(--wait); }
+  .EXPIRED { background: #ececec; color: #4d4d4d; }
+  ol.story { list-style: none; margin: 10px 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); }
+  ol.story li { margin: 0 0 6px; font-size: 14px; }
+  ol.story time { font: 12.5px var(--mono); color: var(--soft); margin-right: 8px; }
+  ol.story li.ev-REPEAT, ol.story li.ev-REVIEW, ol.story li.ev-UNSURE { color: var(--gold-deep); font-weight: 600; }
+  ol.story li.ev-SUCCEEDED { color: var(--good); font-weight: 600; }
+  ol.story li.ev-FAILED, ol.story li.ev-EXPIRED { color: var(--bad); font-weight: 600; }
+  .network { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 14px; color: var(--soft); }
+  .network .row { margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 600; color: var(--soft); padding: 6px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num, th.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  td small { display: block; color: var(--soft); }
+  .scale { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-top: 14px; padding: 12px; border-radius: 8px; background: var(--good-wash); color: var(--good); }
+  .scale.off { background: var(--bad-wash); color: var(--bad); }
+  .scale div { font-size: 13px; }
+  .scale b { display: block; font: 700 17px var(--mono); color: var(--ink); }
+  .scale .eq { font: 700 22px var(--mono); }
+  .scale div:last-child { text-align: right; }
+  .report { margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 14px; }
+  .report.clean { background: var(--good-wash); color: var(--good); }
+  .report.dirty { background: var(--bad-wash); color: var(--bad); }
+  .report ul { margin: 6px 0 0; padding-left: 18px; }
+  .empty { color: var(--soft); padding: 18px 0 4px; }
+  .error { color: var(--bad); font-weight: 600; margin-top: 10px; min-height: 1.2em; }
+  .entry { font: 13px var(--mono); padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .entry p { margin: 0 0 4px; font: 14px var(--sans); }
+  .entry div { display: flex; justify-content: space-between; gap: 10px; }
+  .entry .cr { padding-left: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="mark">Golde<b>X</b>pay</span>
+  <p>A payments service with a double-entry ledger. This screen drives a pretend mobile money network, so no real money moves.</p>
+  <nav><a href="/swagger-ui.html">API documentation</a></nav>
+</header>
+
+<main>
+  <div>
+    <section>
+      <h2>Take a payment</h2>
+      <p class="hint">Ask a customer to pay from their mobile money wallet.</p>
+      <form id="pay">
+        <label for="payer">Customer's number</label>
+        <input id="payer" type="text" inputmode="tel" value="0977 123 456" required>
+        <label for="kwacha">Amount in kwacha</label>
+        <input id="kwacha" type="number" min="0.01" step="0.01" value="1500" required>
+        <label for="reference">Reference</label>
+        <input id="reference" type="text" value="RENT-NOV-ROOM4" required>
+        <button class="primary" type="submit">Request payment</button>
+        <p class="error" id="payError" role="alert"></p>
+      </form>
+    </section>
+
+    <section>
+      <h2>How the network behaves</h2>
+      <p class="hint">Applies to the next payments you request.</p>
+      <div id="modes"></div>
+    </section>
+  </div>
+
+  <section>
+    <div class="row">
+      <h2 style="margin-right:auto">Payments</h2>
+      <button id="check" title="The service does this by itself every few seconds">Ask the network about open payments</button>
+    </div>
+    <p class="hint">Newest first. Each payment shows its story as it happened.</p>
+    <div id="payments"><p class="empty">No payments yet. Request one on the left.</p></div>
+  </section>
+
+  <div>
+    <section>
+      <h2>The books</h2>
+      <p class="hint">Every payment is written twice. The two sides must always match.</p>
+      <table>
+        <thead><tr><th>Account</th><th class="num">Balance</th></tr></thead>
+        <tbody id="accounts"></tbody>
+      </table>
+      <div class="scale" id="scale"><div>Total debits<b id="debits">K0.00</b></div><span class="eq" id="eq">=</span><div>Total credits<b id="credits">K0.00</b></div></div>
+    </section>
+
+    <section>
+      <h2>Reconciliation</h2>
+      <p class="hint">Compares the network, the payments and the books.</p>
+      <button id="reconcile">Check that everything agrees</button>
+      <div id="report"></div>
+    </section>
+
+    <section>
+      <h2>Latest journal entries</h2>
+      <div id="entries"><p class="empty">Nothing recorded yet.</p></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const MODES = {
+  APPROVE: ['Customer approves', 'The normal case. One confirmation is sent.'],
+  DECLINE: ['Customer declines', 'Wrong PIN, or they press cancel.'],
+  DUPLICATE: ['Confirmation sent twice', 'The network repeats itself. The books must still show one payment.'],
+  SILENT: ['Confirmation never sent', 'The customer pays but nobody tells us. The service has to ask.'],
+  MANUAL: ['Wait for me', 'Nothing happens until you press Approve or Decline on the payment.'],
+  UNAVAILABLE: ['Network is down', 'Every request is refused.'],
+};
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const money = (ngwee) => (ngwee < 0 ? '-' : '') + 'K' + (Math.abs(ngwee) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const clock = (iso) => new Date(iso).toLocaleTimeString('en-GB');
+const api = async (url, options = {}) => {
+  const response = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.detail || body.error || 'Something went wrong (' + response.status + ').');
+  return body;
+};
+const lastRequests = {};   // payment id -> { key, body }, so "send the same request again" really is the same
+let busy = false;
+
+async function refresh() {
+  if (busy) return; busy = true;
+  try {
+    const [payments, accounts, trial, mode, network] = await Promise.all([
+      api('/api/payments'), api('/api/ledger/accounts'), api('/api/ledger/trial-balance'),
+      api('/simulator/mode'), api('/simulator/collections')]);
+    drawModes(mode.mode); drawPayments(payments, network); drawBooks(accounts, trial);
+    drawEntries(await api('/api/ledger/entries?limit=6'));
+  } catch (e) { /* the next tick tries again */ } finally { busy = false; }
+}
+
+function drawModes(current) {
+  const box = document.getElementById('modes');
+  if (box.dataset.mode === current) return;
+  box.dataset.mode = current; box.replaceChildren();
+  for (const [value, [title, detail]] of Object.entries(MODES)) {
+    const label = el('label', 'mode' + (value === current ? ' on' : ''));
+    const radio = el('input'); radio.type = 'radio'; radio.name = 'mode'; radio.checked = value === current;
+    radio.addEventListener('change', async () => { await api('/simulator/mode', { method: 'PUT', body: JSON.stringify({ mode: value }) }); refresh(); });
+    const words = el('div'); words.append(el('strong', null, title), el('span', null, detail));
+    label.append(radio, words); box.append(label);
+  }
+}
+
+function drawPayments(payments, network) {
+  const box = document.getElementById('payments');
+  if (!payments.length) return;
+  const atNetwork = Object.fromEntries(network.map((c) => [c.externalId, c]));
+  box.replaceChildren(...payments.map((p) => {
+    const card = el('article', 'payment');
+    const top = el('div', 'top');
+    top.append(el('span', 'amount', money(p.amount)), el('span', 'who', p.reference + ' from ' + p.payer),
+      el('span', 'pill ' + p.status, { CREATED: 'Starting', PENDING: 'Waiting for customer', SUCCEEDED: 'Paid', FAILED: 'Not paid', EXPIRED: 'Expired' }[p.status]));
+    const story = el('ol', 'story');
+    for (const e of p.events) { const li = el('li', 'ev-' + e.kind); li.append(el('time', null, clock(e.at)), document.createTextNode(e.detail)); story.append(li); }
+    card.append(top, story);
+
+    const seen = atNetwork[p.id];
+    const foot = el('div', 'network');
+    foot.append(el('span', null, seen ? 'At the network: ' + { PENDING: 'waiting for the customer', SUCCESSFUL: 'paid', FAILED: 'not paid' }[seen.status] + '.' : 'The network has no record of this payment.'));
+    const row = el('div', 'row');
+    const act = (label, url) => { const b = el('button', null, label); b.addEventListener('click', async () => { await api(url, { method: 'POST' }).catch(() => {}); refresh(); }); row.append(b); };
+    if (seen && seen.status === 'PENDING') { act('Customer approves', '/simulator/collections/' + p.id + '/approve'); act('Customer declines', '/simulator/collections/' + p.id + '/decline'); }
+    if (seen && seen.status !== 'PENDING') act('Network sends the confirmation again', '/simulator/collections/' + p.id + '/resend');
+    if (lastRequests[p.id]) {
+      const again = el('button', null, 'App sends the same request again');
+      again.addEventListener('click', async () => { const r = lastRequests[p.id]; await api('/api/payments', { method: 'POST', headers: { 'Idempotency-Key': r.key }, body: r.body }).catch(() => {}); refresh(); });
+      row.append(again);
+    }
+    foot.append(row); card.append(foot);
+    return card;
+  }));
+}
+
+function drawBooks(accounts, trial) {
+  document.getElementById('accounts').replaceChildren(...accounts.map((a) => {
+    const tr = el('tr'); const name = el('td', null, a.name); name.append(el('small', null, a.code + ', ' + a.type.toLowerCase()));
+    tr.append(name, el('td', 'num', money(a.balance.balance))); return tr;
+  }));
+  document.getElementById('debits').textContent = money(trial.debits);
+  document.getElementById('credits').textContent = money(trial.credits);
+  document.getElementById('eq').textContent = trial.balanced ? '=' : '≠';
+  document.getElementById('scale').className = 'scale' + (trial.balanced ? '' : ' off');
+}
+
+function drawEntries(entries) {
+  if (!entries.length) return;
+  document.getElementById('entries').replaceChildren(...entries.map((entry) => {
+    const box = el('div', 'entry'); box.append(el('p', null, entry.description));
+    for (const line of entry.lines) { const row = el('div', line.direction === 'CREDIT' ? 'cr' : null); row.append(el('span', null, (line.direction === 'DEBIT' ? 'Dr ' : 'Cr ') + line.accountCode), el('span', null, money(line.amount))); box.append(row); }
+    return box;
+  }));
+}
+
+document.getElementById('pay').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const error = document.getElementById('payError'); error.textContent = '';
+  const body = JSON.stringify({ reference: document.getElementById('reference').value, payer: document.getElementById('payer').value,
+    amount: Math.round(parseFloat(document.getElementById('kwacha').value) * 100), description: document.getElementById('reference').value });
+  const key = crypto.randomUUID();
+  try { const made = await api('/api/payments', { method: 'POST', headers: { 'Idempotency-Key': key }, body }); lastRequests[made.id] = { key, body }; }
+  catch (e) { error.textContent = e.message; }
+  refresh();
+});
+document.getElementById('check').addEventListener('click', async () => { await api('/api/payments/check', { method: 'POST' }).catch(() => {}); refresh(); });
+document.getElementById('reconcile').addEventListener('click', async () => {
+  const box = document.getElementById('report'); const r = await api('/api/reconciliation');
+  const report = el('div', 'report ' + (r.clean ? 'clean' : 'dirty'));
+  report.append(el('strong', null, r.clean ? 'Everything agrees.' : r.issues.length + (r.issues.length === 1 ? ' thing does' : ' things do') + ' not agree.'));
+  report.append(el('div', null, 'The network collected ' + money(r.networkTotal) + '; the books hold ' + money(r.floatBalance) + ' there. Checked at ' + clock(r.checkedAt) + '.'));
+  if (!r.clean) { const list = el('ul'); r.issues.forEach((i) => list.append(el('li', null, i.detail))); report.append(list); }
+  box.replaceChildren(report);
+});
+refresh(); setInterval(refresh, 1500);
+</script>
+</body>
+</html>

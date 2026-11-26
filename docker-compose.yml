@@ -1,0 +1,33 @@
+# GoldeXpay with its database:  docker compose up --build
+# Then open http://localhost:8080
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: goldexpay
+      POSTGRES_USER: goldexpay
+      POSTGRES_PASSWORD: goldexpay
+    volumes:
+      - goldexpay-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goldexpay"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOLDEXPAY_DB_URL: jdbc:postgresql://db:5432/goldexpay
+      GOLDEXPAY_DB_USER: goldexpay
+      GOLDEXPAY_DB_PASSWORD: goldexpay
+      # Change this before putting the service anywhere public.
+      GOLDEXPAY_WEBHOOK_SECRET: dev-secret-change-me
+    ports:
+      - "8080:8080"
+
+volumes:
+  goldexpay-data:
