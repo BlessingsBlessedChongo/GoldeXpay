@@ -64,7 +64,8 @@ the unique constraint rejects one, returns the entry that got in first.
 network: request a collection, look one up, list them all.
 `HttpMobileMoneyProvider` implements it over real HTTP with timeouts.
 
-The other end is `Simulator`, which keeps its own records in memory and has a
+The other end is `Simulator`, which keeps its own records in a table the payment
+code never reads (so a restart does not make it forget who paid) and has a
 **mode** that decides how it treats new requests: approve, decline, send the
 confirmation twice, stay silent, wait for a button, or be down. Confirmations
 are sent back over HTTP to `/api/webhooks/mobile-money`, signed.

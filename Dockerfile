@@ -13,4 +13,6 @@ WORKDIR /app
 COPY --from=build /app/target/goldexpay-*.jar app.jar
 USER goldexpay
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
+# Tuned to fit a 512 MB host: a modest heap, the low-overhead collector, smaller
+# thread stacks, and the quick compiler so the service is up sooner after a sleep.
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=50", "-XX:+UseSerialGC", "-Xss512k", "-XX:TieredStopAtLevel=1", "-XX:MaxMetaspaceSize=160m", "-jar", "app.jar"]

@@ -202,6 +202,17 @@ class PaymentFlowTests extends IntegrationTest {
     }
 
     @Test
+    void theNetworkStillRemembersWhoPaidAfterARestart() {
+        PaymentView payment = pay("restart");
+        waitFor(payment, PaymentStatus.SUCCEEDED);
+
+        simulator.forgetMemory();
+
+        assertThat(simulator.find(payment.id().toString())).isPresent();
+        assertThat(reconciliation.run().clean()).isTrue();
+    }
+
+    @Test
     void whenTheNetworkIsDownThePaymentFailsAndTheCustomerIsNotAsked() {
         simulator.setMode(Mode.UNAVAILABLE);
         PaymentView payment = pay("i1");

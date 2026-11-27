@@ -149,7 +149,7 @@ problem details with a plain-language `detail`.
 ./mvnw verify
 ```
 
-22 tests run against a real PostgreSQL that the build downloads and starts by
+23 tests run against a real PostgreSQL that the build downloads and starts by
 itself, so they exercise the actual triggers and row locks, not a stand-in.
 They include twenty identical ledger postings at the same instant, ten
 identical payment requests at the same instant, forged confirmations, and

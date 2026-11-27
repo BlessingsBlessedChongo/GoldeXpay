@@ -1,0 +1,21 @@
+# Render blueprint: one free web service built from the Dockerfile.
+# The database is not created here. Render's free database is deleted after
+# 30 days, so GoldeXpay uses a free Neon PostgreSQL instead; its address, user
+# and password are typed in on Render when the service is first created.
+services:
+  - type: web
+    name: goldexpay
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: GOLDEXPAY_DB_URL
+        sync: false
+      - key: GOLDEXPAY_DB_USER
+        sync: false
+      - key: GOLDEXPAY_DB_PASSWORD
+        sync: false
+      - key: GOLDEXPAY_WEBHOOK_SECRET
+        generateValue: true
