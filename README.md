@@ -8,6 +8,8 @@ it talks to is slow, repeats itself, stays silent or answers late.
 
 Built with Java 17, Spring Boot 4 and PostgreSQL.
 
+**Try it live: <https://goldexpay.onrender.com>** (free hosting, so the first visit after a quiet spell can take a minute or two to wake).
+
 ![The GoldeXpay control screen](docs/screenshot-control-screen.png)
 
 > **No real money moves.** GoldeXpay talks to a mobile money network through one
